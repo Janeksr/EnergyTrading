@@ -1,4 +1,4 @@
-namespace EnergyTrading.Bids.Domain;
+namespace EnergyTrading.Bids.Domain.Errors;
 
 public static class AuctionErrors
 {

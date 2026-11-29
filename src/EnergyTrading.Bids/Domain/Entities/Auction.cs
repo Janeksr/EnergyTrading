@@ -1,6 +1,7 @@
 using EnergyTrading.Bids.Domain.Enums;
+using EnergyTrading.Bids.Domain.Errors;
 
-namespace EnergyTrading.Bids.Domain;
+namespace EnergyTrading.Bids.Domain.Entities;
 
 public class Auction
 {
@@ -42,7 +43,6 @@ public class Auction
             throw new DomainException(AuctionErrors.DeliveryStarted, "Cannot add bid after the delivery hour has started.");
 
         var bid = Bid.Create(Id, side, participant, volume, price, now);
-
         _bids.Add(bid);
 
         return bid;

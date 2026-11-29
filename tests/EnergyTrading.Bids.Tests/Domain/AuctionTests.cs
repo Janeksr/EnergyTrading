@@ -1,5 +1,6 @@
-using EnergyTrading.Bids.Domain;
+using EnergyTrading.Bids.Domain.Entities;
 using EnergyTrading.Bids.Domain.Enums;
+using EnergyTrading.Bids.Domain.Errors;
 
 namespace EnergyTrading.Bids.Tests.Domain;
 

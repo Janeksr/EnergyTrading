@@ -1,6 +1,7 @@
 using EnergyTrading.Bids.Domain.Enums;
+using EnergyTrading.Bids.Domain.Errors;
 
-namespace EnergyTrading.Bids.Domain;
+namespace EnergyTrading.Bids.Domain.Entities;
 
 public class Bid
 {
