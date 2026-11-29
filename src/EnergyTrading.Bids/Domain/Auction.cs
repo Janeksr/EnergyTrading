@@ -4,10 +4,13 @@ namespace EnergyTrading.Bids.Domain;
 
 public class Auction
 {
+    private readonly List<Bid> _bids = [];
+
     public Guid Id { get; init; }
     public DateTime DeliveryStart { get; init; }
     public AuctionStatus Status { get; private set; }
     public byte[] RowVersion { get; private set; } = [];
+    public IReadOnlyCollection<Bid> Bids => _bids.AsReadOnly();
 
     private Auction(DateTime deliveryStart)
     {
@@ -28,6 +31,21 @@ public class Auction
             throw new DomainException(AuctionErrors.NotInFuture, "Delivery hour must start in the future.");
 
         return new Auction(deliveryStart);
+    }
+
+    public Bid AddBid(BidSide side, string participant, decimal volume, decimal price, DateTime now)
+    {
+        if (Status != AuctionStatus.Open)
+            throw new DomainException(AuctionErrors.NotOpen, "Cannot add bid to auction which is not open.");
+
+        if (now >= DeliveryStart)
+            throw new DomainException(AuctionErrors.DeliveryStarted, "Cannot add bid after the delivery hour has started.");
+
+        var bid = Bid.Create(Id, side, participant, volume, price, now);
+
+        _bids.Add(bid);
+
+        return bid;
     }
 
     public void Close()
