@@ -1,0 +1,20 @@
+using EnergyTrading.Bids.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace EnergyTrading.Bids.Data;
+
+public class BidsDbContext(DbContextOptions<BidsDbContext> options) : DbContext(options)
+{
+    public DbSet<Auction> Auctions => Set<Auction>();
+    public DbSet<Bid> Bids => Set<Bid>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(BidsDbContext).Assembly);
+    }
+}
