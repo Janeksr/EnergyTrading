@@ -18,4 +18,8 @@
         <Using Include="Xunit"/>
     </ItemGroup>
 
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\EnergyTrading.Bids\EnergyTrading.Bids.csproj"/>
+    </ItemGroup>
+
 </Project>
