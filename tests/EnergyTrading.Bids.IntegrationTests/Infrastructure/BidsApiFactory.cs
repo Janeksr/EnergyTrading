@@ -1,9 +1,11 @@
 using EnergyTrading.Bids.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using Testcontainers.MsSql;
 
 namespace EnergyTrading.Bids.IntegrationTests.Infrastructure;
@@ -11,6 +13,8 @@ namespace EnergyTrading.Bids.IntegrationTests.Infrastructure;
 public class BidsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private readonly MsSqlContainer _db = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest").Build();
+
+    public FakeTimeProvider Time { get; } = new(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero));
 
     public async Task InitializeAsync()
     {
@@ -30,6 +34,8 @@ public class BidsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
         builder.UseSetting("ConnectionStrings:Bids", connection.ConnectionString);
         builder.UseSetting("Database:Password", connection.Password);
+
+        builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Time));
     }
 
     async Task IAsyncLifetime.DisposeAsync()
