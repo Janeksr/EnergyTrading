@@ -28,4 +28,15 @@ public class CreateAuctionTests(BidsApiFactory factory) : IClassFixture<BidsApiF
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+    
+    [Fact]
+    public async Task Post_DuplicationForTheSameHour_Returns409()
+    {
+        var deliveryStart = new DateTime(2030, 1, 15, 19, 0, 0, DateTimeKind.Utc);
+        var firstResponse = await _client.PostAsJsonAsync(AuctionEndpoints.Endpoint, new { deliveryStart });
+        var secondResponse = await _client.PostAsJsonAsync(AuctionEndpoints.Endpoint, new { deliveryStart });
+
+        Assert.Equal(HttpStatusCode.Created, firstResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, secondResponse.StatusCode);
+    }
 }

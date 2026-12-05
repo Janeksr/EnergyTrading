@@ -23,6 +23,7 @@ builder.Services.AddDbContext<BidsDbContext>(o => o.UseSqlServer(connectionStrin
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
+builder.Services.AddExceptionHandler<UniqueConstraintExceptionHandler>();
 
 #endregion
 
