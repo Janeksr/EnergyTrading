@@ -1,4 +1,5 @@
 using EnergyTrading.Bids.Data;
+using EnergyTrading.Bids.Endpoints.Auctions;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
@@ -27,5 +28,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.MapAuctionEndpoints();
 
 app.Run();
