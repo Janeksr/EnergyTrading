@@ -24,4 +24,8 @@
     <ProjectReference Include="..\..\src\EnergyTrading.Bids\EnergyTrading.Bids.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Messaging\" />
+  </ItemGroup>
+
 </Project>
