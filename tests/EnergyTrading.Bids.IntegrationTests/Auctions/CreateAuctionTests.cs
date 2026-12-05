@@ -39,4 +39,24 @@ public class CreateAuctionTests(BidsApiFactory factory) : IClassFixture<BidsApiF
         Assert.Equal(HttpStatusCode.Created, firstResponse.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, secondResponse.StatusCode);
     }
+
+    [Fact]
+    public async Task Post_NotUtc_Returns400()
+    {
+        const string deliveryStart = "2030-01-15T20:00:00";
+
+        var response = await _client.PostAsJsonAsync(AuctionEndpoints.Endpoint, new { deliveryStart });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Post_InThePast_Returns400()
+    {
+        var deliveryStart = new DateTime(2020, 1, 15, 18, 0, 0, DateTimeKind.Utc);
+
+        var response = await _client.PostAsJsonAsync(AuctionEndpoints.Endpoint, new { deliveryStart });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
 }
