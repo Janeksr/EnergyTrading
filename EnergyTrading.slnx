@@ -4,6 +4,7 @@
     <Project Path="src/EnergyTrading.Contracts/EnergyTrading.Contracts.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/EnergyTrading.Bids.IntegrationTests/EnergyTrading.Bids.IntegrationTests.csproj" />
     <Project Path="tests/EnergyTrading.Bids.Tests/EnergyTrading.Bids.Tests.csproj" />
   </Folder>
 </Solution>
