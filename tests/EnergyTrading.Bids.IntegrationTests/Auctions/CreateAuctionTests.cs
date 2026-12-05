@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using EnergyTrading.Bids.Endpoints.Auctions;
 using EnergyTrading.Bids.IntegrationTests.Infrastructure;
 
 namespace EnergyTrading.Bids.IntegrationTests.Auctions;
@@ -13,8 +14,18 @@ public class CreateAuctionTests(BidsApiFactory factory) : IClassFixture<BidsApiF
     {
         var deliveryStart = new DateTime(2030, 1, 15, 18, 0, 0, DateTimeKind.Utc);
 
-        var response = await _client.PostAsJsonAsync("/auctions", new { deliveryStart });
+        var response = await _client.PostAsJsonAsync(AuctionEndpoints.Endpoint, new { deliveryStart });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+    
+    [Fact]
+    public async Task Post_NotFullHour_Returns400()
+    {
+        var deliveryStart = new DateTime(2030, 1, 15, 18, 5, 0, DateTimeKind.Utc);
+
+        var response = await _client.PostAsJsonAsync(AuctionEndpoints.Endpoint, new { deliveryStart });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }

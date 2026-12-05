@@ -1,5 +1,6 @@
 using EnergyTrading.Bids.Data;
 using EnergyTrading.Bids.Endpoints.Auctions;
+using EnergyTrading.Bids.ErrorHandling;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,6 +19,13 @@ builder.Services.AddDbContext<BidsDbContext>(o => o.UseSqlServer(connectionStrin
 
 #endregion
 
+#region Exception Handlers
+
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<DomainExceptionHandler>();
+
+#endregion
+
 builder.Services.AddSingleton(TimeProvider.System);
 
 var app = builder.Build();
@@ -27,8 +35,8 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseExceptionHandler();
 app.UseHttpsRedirection();
-
 app.MapAuctionEndpoints();
 
 app.Run();
