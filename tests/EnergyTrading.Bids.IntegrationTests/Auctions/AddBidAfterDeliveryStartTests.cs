@@ -1,8 +1,6 @@
 using System.Net;
-using System.Net.Http.Json;
 using EnergyTrading.Bids.Domain.Enums;
 using EnergyTrading.Bids.Domain.Errors;
-using EnergyTrading.Bids.Endpoints.Auctions;
 using EnergyTrading.Bids.IntegrationTests.Infrastructure;
 
 namespace EnergyTrading.Bids.IntegrationTests.Auctions;
@@ -19,15 +17,11 @@ public class AddBidAfterDeliveryStartTests(BidsApiFactory factory) : IClassFixtu
     {
         // Arrange
         var deliveryStart = _now.AddDays(1).AddHours(1);
-        var auctionResponse = await _client.PostAsJsonAsync(AuctionEndpoints.AuctionEndpoint, new { deliveryStart });
-        auctionResponse.EnsureSuccessStatusCode();
-        var auction = await auctionResponse.Content.ReadFromJsonAsync<CreateAuctionResponse>();
+        var auctionId = await _client.CreateAuctionAsync(deliveryStart);
         factory.Time.SetUtcNow(deliveryStart);
 
         // Act
-        var response = await _client.PostAsJsonAsync(
-            $"{AuctionEndpoints.AuctionEndpoint}/{auction!.Id}/bids",
-            new { bidSide = BidSide.Sell, participant = "Seller1", volume = 100m, price = 50m });
+        var response = await _client.PostBidAsync(auctionId, BidSide.Sell, "Seller1");
 
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);

@@ -1,6 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json;
+using EnergyTrading.Bids.Domain.Errors;
 using EnergyTrading.Bids.Endpoints.Auctions;
 using EnergyTrading.Bids.IntegrationTests.Infrastructure;
 
@@ -15,26 +15,44 @@ public class CloseAuctionTests(BidsApiFactory factory) : IClassFixture<BidsApiFa
     public async Task Post_OpenAuction_Returns200AndClosedStatus()
     {
         // Arrange
-        var auctionId = await CreateValidAuction(1);
+        var auctionId = await _client.CreateAuctionAsync(_now.AddDays(1).AddHours(1));
 
         // Act
-        var response = await _client.PostAsync(CloseUrl(auctionId), content: null);
+        var response = await _client.CloseAuctionAsync(auctionId);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal("Closed", body.GetProperty("status").GetString());
+        var closeAuctionResponse = await response.Content.ReadFromJsonAsync<CloseAuctionResponse>();
+        Assert.Equal("Closed", closeAuctionResponse!.Status);
     }
-
-    private async Task<Guid> CreateValidAuction(int hour)
+    
+    [Fact] // A7
+    public async Task Post_ClosingClosedAuction_Returns409()
     {
-        var deliveryStart = _now.AddDays(1).AddHours(hour);
-        var jsonResponse = await _client.PostAsJsonAsync(AuctionEndpoints.AuctionEndpoint, new { deliveryStart });
-        jsonResponse.EnsureSuccessStatusCode();
+        // Arrange
+        var auctionId = await _client.CreateAuctionAsync(_now.AddDays(1).AddHours(2));
+        var firstResponse = await _client.CloseAuctionAsync(auctionId);
+        firstResponse.EnsureSuccessStatusCode();
 
-        var response = await jsonResponse.Content.ReadFromJsonAsync<CreateAuctionResponse>();
-        return response!.Id;
+        // Act
+        var secondResponse = await _client.CloseAuctionAsync(auctionId);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Conflict, secondResponse.StatusCode);
+        Assert.Equal(AuctionErrors.NotOpen, await secondResponse.ReadErrorCodeAsync());
+    }
+    
+    [Fact]
+    public async Task Post_AuctionNotFound_Returns404()
+    {
+        // Arrange
+        var auctionId = Guid.NewGuid();
+
+        // Act
+        var response = await _client.CloseAuctionAsync(auctionId);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
-    private static string CloseUrl(Guid id) => $"{AuctionEndpoints.AuctionEndpoint}/{id}/close";
 }
