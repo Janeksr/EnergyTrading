@@ -16,7 +16,7 @@ public class CreateAuctionTests(BidsApiFactory factory) : IClassFixture<BidsApiF
     {
         var deliveryStart = _now.AddDays(1).AddHours(18);
 
-        var response = await _client.PostAsJsonAsync(AuctionEndpoints.Endpoint, new { deliveryStart });
+        var response = await _client.PostAsJsonAsync(AuctionEndpoints.AuctionEndpoint, new { deliveryStart });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
@@ -26,7 +26,7 @@ public class CreateAuctionTests(BidsApiFactory factory) : IClassFixture<BidsApiF
     {
         var deliveryStart = _now.AddDays(1).AddHours(18).AddMinutes(5);
 
-        var response = await _client.PostAsJsonAsync(AuctionEndpoints.Endpoint, new { deliveryStart });
+        var response = await _client.PostAsJsonAsync(AuctionEndpoints.AuctionEndpoint, new { deliveryStart });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -35,8 +35,8 @@ public class CreateAuctionTests(BidsApiFactory factory) : IClassFixture<BidsApiF
     public async Task Post_DuplicationForTheSameHour_Returns409()
     {
         var deliveryStart = _now.AddDays(1).AddHours(19);
-        var firstResponse = await _client.PostAsJsonAsync(AuctionEndpoints.Endpoint, new { deliveryStart });
-        var secondResponse = await _client.PostAsJsonAsync(AuctionEndpoints.Endpoint, new { deliveryStart });
+        var firstResponse = await _client.PostAsJsonAsync(AuctionEndpoints.AuctionEndpoint, new { deliveryStart });
+        var secondResponse = await _client.PostAsJsonAsync(AuctionEndpoints.AuctionEndpoint, new { deliveryStart });
 
         Assert.Equal(HttpStatusCode.Created, firstResponse.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, secondResponse.StatusCode);
@@ -47,7 +47,7 @@ public class CreateAuctionTests(BidsApiFactory factory) : IClassFixture<BidsApiF
     {
         var deliveryStart = _now.AddDays(1).AddHours(20).ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
 
-        var response = await _client.PostAsJsonAsync(AuctionEndpoints.Endpoint, new { deliveryStart });
+        var response = await _client.PostAsJsonAsync(AuctionEndpoints.AuctionEndpoint, new { deliveryStart });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -57,7 +57,7 @@ public class CreateAuctionTests(BidsApiFactory factory) : IClassFixture<BidsApiF
     {
         var deliveryStart = _now.AddDays(-1).AddHours(18);
 
-        var response = await _client.PostAsJsonAsync(AuctionEndpoints.Endpoint, new { deliveryStart });
+        var response = await _client.PostAsJsonAsync(AuctionEndpoints.AuctionEndpoint, new { deliveryStart });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
