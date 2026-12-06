@@ -19,8 +19,10 @@ public class BidTests
     [InlineData(BidSide.Sell)]
     public void Create_ValidData_ReturnsBid(BidSide side)
     {
+        // Act
         var bid = Bid.Create(AuctionId, side, "Enea", 10.5m, 250.75m, CreatedAt);
 
+        // Assert
         Assert.NotEqual(Guid.Empty, bid.Id);
         Assert.Equal(AuctionId, bid.AuctionId);
         Assert.Equal(side, bid.Side);
@@ -34,8 +36,10 @@ public class BidTests
     [MemberData(nameof(ValidVolumes))]
     public void Create_ValidVolume_ReturnsBid(decimal volume)
     {
+        // Act
         var bid = CreateBid(volume: volume);
 
+        // Assert
         Assert.Equal(volume, bid.Volume);
     }
 
@@ -43,12 +47,14 @@ public class BidTests
     [MemberData(nameof(VolumesOutOfRange))]
     public void Create_VolumeOutOfRange_Throws(decimal volume)
     {
+        // Act & Assert
         AssertError(BidErrors.VolumeOutOfRange, () => CreateBid(volume: volume));
     }
 
     [Fact] // B5
     public void Create_VolumeWithFourDecimals_Throws()
     {
+        // Act & Assert
         AssertError(BidErrors.VolumeTooPrecise, () => CreateBid(volume: 0.0001m));
     }
 
@@ -56,8 +62,10 @@ public class BidTests
     [MemberData(nameof(ValidPrices))]
     public void Create_ValidPrice_ReturnsBid(decimal price)
     {
+        // Act
         var bid = CreateBid(price: price);
 
+        // Assert
         Assert.Equal(price, bid.Price);
     }
 
@@ -65,26 +73,31 @@ public class BidTests
     [MemberData(nameof(NotPositivePrices))]
     public void Create_NotPositivePrice_Throws(decimal price)
     {
+        // Act & Assert
         AssertError(BidErrors.PriceNotPositive, () => CreateBid(price: price));
     }
 
     [Fact] // B6
     public void Create_PriceAboveMaximum_Throws()
     {
+        // Act & Assert
         AssertError(BidErrors.PriceTooHigh, () => CreateBid(price: 1_000_000.01m));
     }
 
     [Fact] // B7
     public void Create_PriceWithThreeDecimals_Throws()
     {
+        // Act & Assert
         AssertError(BidErrors.PriceTooPrecise, () => CreateBid(price: 1.001m));
     }
 
     [Fact] // B10
     public void Create_ParticipantWithOuterSpaces_TrimsName()
     {
+        // Act
         var bid = CreateBid(participant: "  Enea Trading ");
 
+        // Assert
         Assert.Equal("Enea Trading", bid.Participant);
     }
 
@@ -94,12 +107,14 @@ public class BidTests
     [InlineData("   ")]
     public void Create_EmptyParticipant_Throws(string? participant)
     {
+        // Act & Assert
         AssertError(BidErrors.ParticipantEmpty, () => CreateBid(participant: participant!));
     }
 
     [Fact] // B11
     public void Create_ParticipantWith201Characters_Throws()
     {
+        // Act & Assert
         AssertError(BidErrors.ParticipantTooLong, () => CreateBid(participant: new string('x', 201)));
     }
 
@@ -108,16 +123,20 @@ public class BidTests
     [InlineData("  ")]
     public void Create_ParticipantWith200Characters_ReturnsBid(string outerSpaces)
     {
+        // Arrange
         var name = new string('x', 200);
 
+        // Act
         var bid = CreateBid(participant: outerSpaces + name + outerSpaces);
 
+        // Assert
         Assert.Equal(name, bid.Participant);
     }
 
     [Fact] // B12
     public void Create_UndefinedSide_Throws()
     {
+        // Act & Assert
         AssertError(BidErrors.InvalidSide, () => CreateBid(side: (BidSide)7));
     }
 
