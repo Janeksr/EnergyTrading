@@ -12,7 +12,7 @@ public class DomainExceptionHandler(IProblemDetailsService problemDetails) : IEx
 
         var status = domain.Code switch
         {
-            AuctionErrors.NotOpen => StatusCodes.Status409Conflict,
+            AuctionErrors.NotOpen or AuctionErrors.DeliveryStarted => StatusCodes.Status409Conflict,
             _ => StatusCodes.Status400BadRequest 
         };
 
