@@ -9,6 +9,7 @@ public static class AuctionEndpoints
         var group = app.MapGroup(AuctionEndpoint).WithTags("Auctions");
         group.MapPost("/", CreateAuction.Handle);
         group.MapPost("/{auctionId:guid}/bids", BidAuction.Handle);
+        group.MapPost("/{auctionId:guid}/close", CloseAuction.Handle);
         return app;
     }
 }
