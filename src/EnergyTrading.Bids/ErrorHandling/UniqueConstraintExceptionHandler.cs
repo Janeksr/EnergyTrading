@@ -19,8 +19,8 @@ public class UniqueConstraintExceptionHandler(IProblemDetailsService problemDeta
             Exception = ex,
             ProblemDetails =
             {
-                Title = "Resource already exists.",
-                Extensions = { ["code"] = "conflict.duplicate" },
+                Title = PersistenceErrors.DuplicateTitle,
+                Extensions = { ["code"] = PersistenceErrors.Duplicate },
                 Status = StatusCodes.Status409Conflict
             }
         });

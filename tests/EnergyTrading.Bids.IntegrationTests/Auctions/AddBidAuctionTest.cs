@@ -3,14 +3,13 @@ using System.Net.Http.Json;
 using EnergyTrading.Bids.Domain.Enums;
 using EnergyTrading.Bids.Domain.Errors;
 using EnergyTrading.Bids.Endpoints.Auctions;
+using EnergyTrading.Bids.ErrorHandling;
 using EnergyTrading.Bids.IntegrationTests.Infrastructure;
 
 namespace EnergyTrading.Bids.IntegrationTests.Auctions;
 
 public class AddBidAuctionTest(BidsApiFactory factory) : IClassFixture<BidsApiFactory>
 {
-    private const string DuplicateCode = "conflict.duplicate";
-
     private readonly HttpClient _client = factory.CreateClient();
     private readonly DateTime _now = factory.Time.GetUtcNow().UtcDateTime;
 
@@ -57,7 +56,7 @@ public class AddBidAuctionTest(BidsApiFactory factory) : IClassFixture<BidsApiFa
         // Assert
         Assert.Equal(HttpStatusCode.Created, firstResponse.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, secondResponse.StatusCode);
-        Assert.Equal(DuplicateCode, await secondResponse.ReadErrorCodeAsync());
+        Assert.Equal(PersistenceErrors.Duplicate, await secondResponse.ReadErrorCodeAsync());
     }
 
     [Fact] // B8
@@ -73,7 +72,7 @@ public class AddBidAuctionTest(BidsApiFactory factory) : IClassFixture<BidsApiFa
         // Assert
         Assert.Equal(HttpStatusCode.Created, firstResponse.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, secondResponse.StatusCode);
-        Assert.Equal(DuplicateCode, await secondResponse.ReadErrorCodeAsync());
+        Assert.Equal(PersistenceErrors.Duplicate, await secondResponse.ReadErrorCodeAsync());
     }
 
     [Fact] // B8, B10
@@ -89,7 +88,7 @@ public class AddBidAuctionTest(BidsApiFactory factory) : IClassFixture<BidsApiFa
         // Assert
         Assert.Equal(HttpStatusCode.Created, firstResponse.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, secondResponse.StatusCode);
-        Assert.Equal(DuplicateCode, await secondResponse.ReadErrorCodeAsync());
+        Assert.Equal(PersistenceErrors.Duplicate, await secondResponse.ReadErrorCodeAsync());
     }
 
     [Fact] // B4
