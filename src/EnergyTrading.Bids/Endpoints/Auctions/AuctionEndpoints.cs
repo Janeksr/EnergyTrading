@@ -10,6 +10,7 @@ public static class AuctionEndpoints
         group.MapPost("/", CreateAuction.Handle);
         group.MapPost("/{auctionId:guid}/bids", BidAuction.Handle);
         group.MapPost("/{auctionId:guid}/close", CloseAuction.Handle);
+        group.MapGet("/{auctionId:guid}/result", GetAuctionResult.Handle);
         return app;
     }
 }

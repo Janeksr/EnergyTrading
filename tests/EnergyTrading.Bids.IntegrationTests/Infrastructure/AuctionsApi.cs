@@ -9,7 +9,9 @@ public static class AuctionsApi
     public static string CloseUrl(Guid id) => $"{AuctionEndpoints.AuctionEndpoint}/{id}/close";
     
     public static string AddBidUrl(Guid id) => $"{AuctionEndpoints.AuctionEndpoint}/{id}/bids";
-    
+
+    public static string ResultUrl(Guid id) => $"{AuctionEndpoints.AuctionEndpoint}/{id}/result";
+
     public static async Task<Guid> CreateAuctionAsync(this HttpClient client, DateTime deliveryStart)
     {
         var jsonResponse = await client.PostAsJsonAsync(AuctionEndpoints.AuctionEndpoint, new { deliveryStart });
@@ -24,4 +26,7 @@ public static class AuctionsApi
     
     public static Task<HttpResponseMessage> CloseAuctionAsync(this HttpClient client, Guid auctionId)
         => client.PostAsync(CloseUrl(auctionId), content: null);
+
+    public static Task<HttpResponseMessage> GetResultAsync(this HttpClient client, Guid auctionId)
+        => client.GetAsync(ResultUrl(auctionId));
 }
