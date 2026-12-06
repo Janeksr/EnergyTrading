@@ -8,7 +8,7 @@ public record CreateAuctionRequest(DateTime DeliveryStart);
 public record CreateAuctionResponse(Guid Id, DateTime DeliveryStart, string Status);
 
 
-public class CreateAuction
+public static class CreateAuction
 {
     public static async Task<Created<CreateAuctionResponse>> Handle(CreateAuctionRequest request, BidsDbContext db, TimeProvider time, CancellationToken ct)
     {
