@@ -1,10 +1,12 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/EnergyTrading.Bids/EnergyTrading.Bids.csproj" />
+    <Project Path="src/EnergyTrading.Clearing/EnergyTrading.Clearing.csproj" />
     <Project Path="src/EnergyTrading.Contracts/EnergyTrading.Contracts.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/EnergyTrading.Bids.IntegrationTests/EnergyTrading.Bids.IntegrationTests.csproj" />
     <Project Path="tests/EnergyTrading.Bids.Tests/EnergyTrading.Bids.Tests.csproj" />
+    <Project Path="tests/EnergyTrading.Clearing.Tests/EnergyTrading.Clearing.Tests.csproj" />
   </Folder>
 </Solution>
