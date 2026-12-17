@@ -1,6 +1,7 @@
 using EnergyTrading.Bids.Data;
 using EnergyTrading.Bids.Endpoints.Auctions;
 using EnergyTrading.Bids.ErrorHandling;
+using MassTransit;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +17,27 @@ var connectionString = new SqlConnectionStringBuilder(builder.Configuration.GetC
 }.ConnectionString;
 
 builder.Services.AddDbContext<BidsDbContext>(o => o.UseSqlServer(connectionString));
+
+#endregion
+
+#region RabbitMQ
+
+builder.Services.AddMassTransit(x =>
+{
+    // x.AddConsumer<AuctionClearedConsumer>();
+
+    x.UsingRabbitMq((context, cfg) =>
+    {
+        var rabbit = builder.Configuration.GetSection("RabbitMq");
+        cfg.Host(rabbit["Host"], "/", h =>
+        {
+            h.Username(rabbit["Username"]  ?? throw new InvalidOperationException("Missing 'RabbitMq:Username'."));
+            h.Password(rabbit["Password"]  ?? throw new InvalidOperationException("Missing 'RabbitMq:Password'."));
+        });
+
+        cfg.ConfigureEndpoints(context);
+    });
+});
 
 #endregion
 

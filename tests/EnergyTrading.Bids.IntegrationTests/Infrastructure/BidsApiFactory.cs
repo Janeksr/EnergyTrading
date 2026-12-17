@@ -1,4 +1,5 @@
 using EnergyTrading.Bids.Data;
+using MassTransit;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -35,7 +36,11 @@ public class BidsApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("ConnectionStrings:Bids", connection.ConnectionString);
         builder.UseSetting("Database:Password", connection.Password);
 
-        builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Time));
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddMassTransitTestHarness();
+            services.AddSingleton<TimeProvider>(Time);
+        });
     }
 
     async Task IAsyncLifetime.DisposeAsync()
