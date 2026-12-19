@@ -26,6 +26,14 @@ builder.Services.AddMassTransit(x =>
 {
     // x.AddConsumer<AuctionClearedConsumer>();
 
+    // Publish only saves the message in the OutboxMessage table, in the same transaction as the data.
+    // A background service sends it to RabbitMQ after the commit.
+    x.AddEntityFrameworkOutbox<BidsDbContext>(o =>
+    {
+        o.UseSqlServer();
+        o.UseBusOutbox();
+    });
+
     x.UsingRabbitMq((context, cfg) =>
     {
         var rabbit = builder.Configuration.GetSection("RabbitMq");

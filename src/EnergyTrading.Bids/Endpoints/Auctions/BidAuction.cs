@@ -1,7 +1,6 @@
 using EnergyTrading.Bids.Data;
 using EnergyTrading.Bids.Domain.Enums;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.EntityFrameworkCore;
 
 namespace EnergyTrading.Bids.Endpoints.Auctions;
 
@@ -14,13 +13,7 @@ public static class BidAuction
     {
         await using var tx = await db.Database.BeginTransactionAsync(ct);
 
-        // HOLDLOCK keeps a shared lock on the auction row until commit:
-        // concurrent bids don't block each other, but closing the auction
-        // waits for in-flight bids, so no bid can land in a closed auction.
-        var auction = await db.Auctions
-            .FromSql($"SELECT * FROM Auctions WITH (HOLDLOCK) WHERE Id = {auctionId}")
-            .SingleOrDefaultAsync(ct);
-        
+        var auction = await db.Auctions.FindForBiddingAsync(auctionId, ct);
         if (auction is null)
             return TypedResults.NotFound();
 
