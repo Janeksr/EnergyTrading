@@ -1,14 +1,13 @@
-using EnergyTrading.Clearing;
+using EnergyTrading.Clearing.Consumers;
 using MassTransit;
 
 var builder = Host.CreateApplicationBuilder(args);
-builder.Services.AddHostedService<Worker>();
 
 #region RabbitMQ
 
 builder.Services.AddMassTransit(x =>
 {
-    // x.AddConsumer<AuctionClosedConsumer>();
+    x.AddConsumer<AuctionClosedConsumer>().Endpoint(e => e.Name = "clearing");
 
     x.UsingRabbitMq((context, cfg) =>
     {
