@@ -8,6 +8,8 @@ public class BidsDbContext(DbContextOptions<BidsDbContext> options) : DbContext(
 {
     public DbSet<Auction> Auctions => Set<Auction>();
     public DbSet<Bid> Bids => Set<Bid>();
+    public DbSet<AuctionResult> Results => Set<AuctionResult>();
+    public DbSet<AcceptedBid> AcceptedBids => Set<AcceptedBid>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

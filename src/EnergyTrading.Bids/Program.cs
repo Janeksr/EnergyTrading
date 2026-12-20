@@ -1,3 +1,4 @@
+using EnergyTrading.Bids.Consumers;
 using EnergyTrading.Bids.Data;
 using EnergyTrading.Bids.Endpoints.Auctions;
 using EnergyTrading.Bids.ErrorHandling;
@@ -24,7 +25,7 @@ builder.Services.AddDbContext<BidsDbContext>(o => o.UseSqlServer(connectionStrin
 
 builder.Services.AddMassTransit(x =>
 {
-    // x.AddConsumer<AuctionClearedConsumer>();
+    x.AddConsumer<AuctionClearedConsumer>().Endpoint(e => e.Name = "bids");
 
     // Publish only saves the message in the OutboxMessage table, in the same transaction as the data.
     // A background service sends it to RabbitMQ after the commit.
@@ -42,7 +43,7 @@ builder.Services.AddMassTransit(x =>
             h.Username(rabbit["Username"]  ?? throw new InvalidOperationException("Missing 'RabbitMq:Username'."));
             h.Password(rabbit["Password"]  ?? throw new InvalidOperationException("Missing 'RabbitMq:Password'."));
         });
-
+        cfg.UseMessageRetry(r => r.Interval(3, TimeSpan.FromSeconds(30)));
         cfg.ConfigureEndpoints(context);
     });
 });

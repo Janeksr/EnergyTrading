@@ -120,6 +120,77 @@ public class AuctionTests
     }
 
     [Fact]
+    public void RecordResult_ClosedAuction_StoresResultAndChangesStatusToCleared()
+    {
+        // Arrange
+        var auction = Auction.Create(DeliveryStart, Now);
+        var sell = auction.AddBid(BidSide.Sell, "Enea", 50m, 200m, Now);
+        var buy = auction.AddBid(BidSide.Buy, "Tauron", 30m, 250m, Now);
+        auction.Close();
+
+        // Act
+        auction.RecordResult(200m, 30m, [(sell.Id, 30m), (buy.Id, 30m)]);
+
+        // Assert
+        Assert.Equal(AuctionStatus.Cleared, auction.Status);
+        Assert.Equal(auction.Id, auction.Result!.AuctionId);
+        Assert.Equal(200m, auction.Result.ClearingPrice);
+        Assert.Equal(30m, auction.Result.Volume);
+        Assert.Equal(
+            [(auction.Id, sell.Id, 30m), (auction.Id, buy.Id, 30m)],
+            auction.Result.AcceptedBids.Select(x => (x.AuctionId, x.BidId, x.AcceptedVolume)));
+    }
+
+    [Fact] // C6
+    public void RecordResult_NothingTraded_ChangesStatusToClearedWithoutPrice()
+    {
+        // Arrange
+        var auction = Auction.Create(DeliveryStart, Now);
+        auction.Close();
+
+        // Act
+        auction.RecordResult(null, 0m, []);
+
+        // Assert
+        Assert.Equal(AuctionStatus.Cleared, auction.Status);
+        Assert.Null(auction.Result!.ClearingPrice);
+        Assert.Equal(0m, auction.Result.Volume);
+        Assert.Empty(auction.Result.AcceptedBids);
+    }
+
+    [Fact]
+    public void RecordResult_OpenAuction_ThrowsAndStaysOpen()
+    {
+        // Arrange
+        var auction = Auction.Create(DeliveryStart, Now);
+
+        // Act
+        var exception = Assert.Throws<DomainException>(() => auction.RecordResult(null, 0m, []));
+
+        // Assert
+        Assert.Equal(AuctionErrors.NotClosed, exception.Code);
+        Assert.Equal(AuctionStatus.Open, auction.Status);
+        Assert.Null(auction.Result);
+    }
+
+    [Fact] // R1
+    public void RecordResult_ClearedAuction_KeepsFirstResult()
+    {
+        // Arrange
+        var auction = Auction.Create(DeliveryStart, Now);
+        auction.Close();
+        auction.RecordResult(null, 0m, []);
+        var firstResult = auction.Result;
+
+        // Act
+        auction.RecordResult(200m, 30m, []);
+
+        // Assert
+        Assert.Equal(AuctionStatus.Cleared, auction.Status);
+        Assert.Same(firstResult, auction.Result);
+    }
+
+    [Fact]
     public void AddBid_OpenAuction_AddsAndReturnsBid()
     {
         // Arrange

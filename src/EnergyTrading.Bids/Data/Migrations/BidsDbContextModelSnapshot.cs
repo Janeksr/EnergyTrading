@@ -22,6 +22,25 @@ namespace EnergyTrading.Bids.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("EnergyTrading.Bids.Domain.Entities.AcceptedBid", b =>
+                {
+                    b.Property<Guid>("BidId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("AcceptedVolume")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<Guid>("AuctionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("BidId");
+
+                    b.HasIndex("AuctionId");
+
+                    b.ToTable("AcceptedBids");
+                });
+
             modelBuilder.Entity("EnergyTrading.Bids.Domain.Entities.Auction", b =>
                 {
                     b.Property<Guid>("Id")
@@ -47,6 +66,24 @@ namespace EnergyTrading.Bids.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("Auctions");
+                });
+
+            modelBuilder.Entity("EnergyTrading.Bids.Domain.Entities.AuctionResult", b =>
+                {
+                    b.Property<Guid>("AuctionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("ClearingPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Volume")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.HasKey("AuctionId");
+
+                    b.ToTable("Results");
                 });
 
             modelBuilder.Entity("EnergyTrading.Bids.Domain.Entities.Bid", b =>
@@ -257,6 +294,30 @@ namespace EnergyTrading.Bids.Data.Migrations
                     b.ToTable("OutboxState");
                 });
 
+            modelBuilder.Entity("EnergyTrading.Bids.Domain.Entities.AcceptedBid", b =>
+                {
+                    b.HasOne("EnergyTrading.Bids.Domain.Entities.AuctionResult", null)
+                        .WithMany("AcceptedBids")
+                        .HasForeignKey("AuctionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EnergyTrading.Bids.Domain.Entities.Bid", null)
+                        .WithOne()
+                        .HasForeignKey("EnergyTrading.Bids.Domain.Entities.AcceptedBid", "BidId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("EnergyTrading.Bids.Domain.Entities.AuctionResult", b =>
+                {
+                    b.HasOne("EnergyTrading.Bids.Domain.Entities.Auction", null)
+                        .WithOne("Result")
+                        .HasForeignKey("EnergyTrading.Bids.Domain.Entities.AuctionResult", "AuctionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("EnergyTrading.Bids.Domain.Entities.Bid", b =>
                 {
                     b.HasOne("EnergyTrading.Bids.Domain.Entities.Auction", null)
@@ -281,6 +342,13 @@ namespace EnergyTrading.Bids.Data.Migrations
             modelBuilder.Entity("EnergyTrading.Bids.Domain.Entities.Auction", b =>
                 {
                     b.Navigation("Bids");
+
+                    b.Navigation("Result");
+                });
+
+            modelBuilder.Entity("EnergyTrading.Bids.Domain.Entities.AuctionResult", b =>
+                {
+                    b.Navigation("AcceptedBids");
                 });
 #pragma warning restore 612, 618
         }

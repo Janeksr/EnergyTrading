@@ -24,6 +24,15 @@ public static class AuctionsApi
     public static Task<HttpResponseMessage> PostBidAsync(this HttpClient client, Guid auctionId, BidSide bidSide, string participant, decimal volume = 100, decimal price = 50) 
         => client.PostAsJsonAsync(AddBidUrl(auctionId), new { bidSide, participant, volume, price });
     
+    public static async Task<Guid> AddBidAsync(this HttpClient client, Guid auctionId, BidSide bidSide, string participant, decimal volume, decimal price)
+    {
+        var response = await client.PostBidAsync(auctionId, bidSide, participant, volume, price);
+        response.EnsureSuccessStatusCode();
+
+        var bid = await response.Content.ReadFromJsonAsync<BidAuctionResponse>();
+        return bid!.Id;
+    }
+
     public static Task<HttpResponseMessage> CloseAuctionAsync(this HttpClient client, Guid auctionId)
         => client.PostAsync(CloseUrl(auctionId), content: null);
 

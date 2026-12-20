@@ -1,8 +1,6 @@
 using System.Net;
-using System.Net.Http.Json;
 using EnergyTrading.Bids.Data;
 using EnergyTrading.Bids.Domain.Enums;
-using EnergyTrading.Bids.Endpoints.Auctions;
 using EnergyTrading.Bids.IntegrationTests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,8 +19,8 @@ public class AuctionClosedPublishingTests(BidsApiFactory factory) : IClassFixtur
     {
         // Arrange
         var auctionId = await _client.CreateAuctionAsync(_now.AddDays(1).AddHours(1));
-        var sellId = await AddBidAsync(auctionId, BidSide.Sell, "Seller1", volume: 100.125m, price: 49.99m);
-        var buyId = await AddBidAsync(auctionId, BidSide.Buy, "Buyer1", volume: 30m, price: 60.5m);
+        var sellId = await _client.AddBidAsync(auctionId, BidSide.Sell, "Seller1", volume: 100.125m, price: 49.99m);
+        var buyId = await _client.AddBidAsync(auctionId, BidSide.Buy, "Buyer1", volume: 30m, price: 60.5m);
 
         // Act
         var response = await _client.CloseAuctionAsync(auctionId);
@@ -110,15 +108,6 @@ public class AuctionClosedPublishingTests(BidsApiFactory factory) : IClassFixtur
         await factory.AuctionClosed.WaitForAsync(auctionId);
         var message = Assert.Single(factory.AuctionClosed.For(auctionId));
         Assert.Equal([bid.Id], message.Bids.Select(x => x.BidId));
-    }
-
-    private async Task<Guid> AddBidAsync(Guid auctionId, BidSide side, string participant, decimal volume, decimal price)
-    {
-        var response = await _client.PostBidAsync(auctionId, side, participant, volume, price);
-        response.EnsureSuccessStatusCode();
-
-        var bid = await response.Content.ReadFromJsonAsync<BidAuctionResponse>();
-        return bid!.Id;
     }
 
     // Proves that nothing was published without guessing how long to wait:

@@ -17,5 +17,6 @@ public class AuctionConfiguration : IEntityTypeConfiguration<Auction>
         builder.HasIndex(a => a.DeliveryStart).IsUnique();
 
         builder.HasMany(a => a.Bids).WithOne().HasForeignKey(b => b.AuctionId);
+        builder.HasOne(a => a.Result).WithOne().HasForeignKey<AuctionResult>(r => r.AuctionId);
     }
 }

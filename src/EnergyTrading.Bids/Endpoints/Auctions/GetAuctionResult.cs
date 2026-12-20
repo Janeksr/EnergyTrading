@@ -11,6 +11,7 @@ public static class AuctionResultStatus
 {
     public const string Open = "Open";
     public const string ClearingInProgress = "ClearingInProgress";
+    public const string Cleared = "Cleared";
 }
 
 public static class GetAuctionResult
@@ -28,7 +29,8 @@ public static class GetAuctionResult
         {
             AuctionStatus.Open => AuctionResultStatus.Open,
             AuctionStatus.Closed => AuctionResultStatus.ClearingInProgress,
-            _ => throw new NotSupportedException($"Result for auction status {auction.Status} is not supported yet.")
+            AuctionStatus.Cleared => AuctionResultStatus.Cleared,
+            _ => throw new NotSupportedException($"Auction status {auction.Status} is not supported.")
         };
 
         return TypedResults.Ok(new AuctionResultResponse(auction.Id, status));
