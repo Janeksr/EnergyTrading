@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using EnergyTrading.Bids.Domain.Enums;
 using EnergyTrading.Bids.Domain.Errors;
 using EnergyTrading.Bids.ErrorHandling;
@@ -120,4 +121,20 @@ public class AddBidAuctionTest(BidsApiFactory factory) : IClassFixture<BidsApiFa
         Assert.Equal(AuctionErrors.NotOpen, await bidResponse.ReadErrorCodeAsync());
     }
 
+    [Theory]
+    [InlineData("""{ "bidSide": "Unknown", "participant": "Seller1", "volume": 10, "price": 50 }""")] // B12
+    [InlineData("""{ "bidSide": 1, "participant": "Seller1", "volume": "a lot", "price": 50 }""")]
+    [InlineData("""{ "bidSide": 1, """)]
+    public async Task Post_UnreadableBody_Returns400(string json)
+    {
+        // Arrange
+        var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+        // Act
+        var response = await _client.PostAsync(AuctionsApi.AddBidUrl(Guid.NewGuid()), content);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
 }

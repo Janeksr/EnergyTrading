@@ -67,7 +67,11 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseExceptionHandler();
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    // An unreadable request body is the client's mistake; without this it would end as a 500 in Development.
+    StatusCodeSelector = ex => ex is BadHttpRequestException bad ? bad.StatusCode : StatusCodes.Status500InternalServerError
+});
 app.UseHttpsRedirection();
 app.MapAuctionEndpoints();
 
